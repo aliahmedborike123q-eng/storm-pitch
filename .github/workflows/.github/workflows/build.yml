@@ -1,0 +1,37 @@
+name: build-apk
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build
+        run: |
+          set -e
+          tar xzf game-src.tgz
+          bash fetch_assets.sh
+          mkdir -p android/app/src/main/assets
+          cp -r www android/app/src/main/assets/www
+          du -sm android/app/src/main/assets
+          cd android
+          keytool -genkeypair -keystore storm.jks -storepass storm1234 -keypass storm1234 -alias storm -keyalg RSA -keysize 2048 -validity 10000 -dname CN=StormPitch
+          echo sdk.dir=$ANDROID_HOME > local.properties
+          curl -sL -o g.zip https://services.gradle.org/distributions/gradle-8.5-bin.zip && unzip -q g.zip
+          gradle-8.5/bin/gradle --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../StormPitch.apk
+          ls -la ../StormPitch.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v1.0 --repo $GITHUB_REPOSITORY --yes --cleanup-tag || true
+          gh release create v1.0 StormPitch.apk --repo $GITHUB_REPOSITORY --title StormPitch-1.0 --notes 'عاصفة الملعب - Android APK'
