@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -22,7 +24,9 @@ jobs:
         run: |
           set -e
           export KS_PASS="$(printf %s "$KS_PASS" | tr -d '\r\n')"
-          tar xzf 1-game-src.tgz
+          F=$(git log --name-only --diff-filter=AM --format= -- '*.tgz' | grep . | head -1)
+          echo "using $F"
+          tar xzf "$F"
           bash fetch_assets.sh
           mkdir -p android/app/src/main/assets
           cp -r www android/app/src/main/assets/www
