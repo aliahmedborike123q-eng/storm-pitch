@@ -15,6 +15,10 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Build
+        env:
+          KS_B64: ${{ secrets.KS_B64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
+          VCODE: ${{ github.run_number }}
         run: |
           set -e
           tar xzf 1-game-src.tgz
@@ -23,7 +27,7 @@ jobs:
           cp -r www android/app/src/main/assets/www
           du -sm android/app/src/main/assets
           cd android
-          keytool -genkeypair -keystore storm.jks -storepass storm1234 -keypass storm1234 -alias storm -keyalg RSA -keysize 2048 -validity 10000 -dname CN=StormPitch
+          echo "$KS_B64" | base64 -d > storm.jks
           echo sdk.dir=$ANDROID_HOME > local.properties
           curl -sL -o g.zip https://services.gradle.org/distributions/gradle-8.5-bin.zip && unzip -q g.zip
           gradle-8.5/bin/gradle --no-daemon assembleRelease
@@ -33,5 +37,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete v1.0 --repo $GITHUB_REPOSITORY --yes --cleanup-tag || true
-          gh release create v1.0 StormPitch.apk --repo $GITHUB_REPOSITORY --title StormPitch-1.0 --notes 'عاصفة الملعب - Android APK'
+          gh release create v1.${{ github.run_number }} StormPitch.apk --repo $GITHUB_REPOSITORY --title StormPitch-1.${{ github.run_number }} --notes 'عاصفة الملعب - Android APK'
