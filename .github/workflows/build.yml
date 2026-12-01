@@ -33,7 +33,10 @@ jobs:
           echo sdk.dir=$ANDROID_HOME > local.properties
           curl -sL -o g.zip https://services.gradle.org/distributions/gradle-8.5-bin.zip && unzip -q g.zip
           gradle-8.5/bin/gradle --no-daemon assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk ../StormPitch.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          $BT/apksigner sign --ks storm.jks --ks-key-alias storm --ks-pass env:KS_PASS --key-pass env:KS_PASS --out ../StormPitch.apk aligned.apk
+          $BT/apksigner verify --print-certs ../StormPitch.apk | head -3
           ls -la ../StormPitch.apk
       - name: Publish release
         env:
