@@ -21,6 +21,7 @@ jobs:
           VCODE: ${{ github.run_number }}
         run: |
           set -e
+          export KS_PASS="$(printf %s "$KS_PASS" | tr -d '\r\n')"
           tar xzf 1-game-src.tgz
           bash fetch_assets.sh
           mkdir -p android/app/src/main/assets
