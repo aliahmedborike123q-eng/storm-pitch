@@ -16,8 +16,8 @@ jobs:
           java-version: '17'
       - name: Build
         env:
-          KS_B64: ${{ secrets.KS_B64 }}
-          KS_PASS: ${{ secrets.KS_PASS }}
+          KS_B64: ${{ secrets.KS2_B64 }}
+          KS_PASS: ${{ secrets.KS2_PASS }}
           VCODE: ${{ github.run_number }}
         run: |
           set -e
