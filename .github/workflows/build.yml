@@ -29,6 +29,7 @@ jobs:
           du -sm android/app/src/main/assets
           cd android
           echo "$KS_B64" | base64 -d > storm.jks
+          echo "passlen=${#KS_PASS}"; keytool -list -keystore storm.jks -storepass "$KS_PASS" | head -3 || true
           echo sdk.dir=$ANDROID_HOME > local.properties
           curl -sL -o g.zip https://services.gradle.org/distributions/gradle-8.5-bin.zip && unzip -q g.zip
           gradle-8.5/bin/gradle --no-daemon assembleRelease
